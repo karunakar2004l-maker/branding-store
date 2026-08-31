@@ -1,0 +1,269 @@
+
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .section-intro-full {
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    #banner-img {
+        width: 100vw;
+        height: 80vh; 
+        object-fit: cover;
+        display: block;
+        user-select: none;
+    }
+
+    .intro-banner-wrap {
+        position: relative;
+        cursor: pointer;
+        touch-action: pan-y;
+    }
+
+    /* --- TICKER STRIP STYLING --- */
+    .ticker-wrap {
+        width: 100%;
+        overflow: hidden;
+        background-color: rgba(0, 27, 148, 0.65); /* Deep academic blue */
+        padding: 12px 0;
+        border-top: 1px solid rgba(255, 255, 255, 1);
+    }
+
+    .ticker {
+        display: flex;
+        white-space: nowrap;
+        animation: scroll-left 20s linear infinite;
+    }
+
+    .ticker-item {
+        display: flex;
+        align-items: center;
+        color: #FFFFFF;
+        font-family: 'Arial Black', Gadget, sans-serif; /* Bold, impactful font */
+        font-size: 1.2rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    /* Dot separator between words */
+    .ticker-item::after {
+        content: "•";
+        margin: 0 40px;
+        color: #ffffffff;
+    }
+
+    @keyframes scroll-left {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+
+    /* Slider Dots */
+    .slider-dots-container {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 12px;
+        z-index: 10;
+    }
+
+    .dot {
+        cursor: pointer;
+        height: 8px;
+        width: 8px;
+        background-color: rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        transition: all 0.3s ease;
+    }
+
+    .dot.active {
+        background-color: #fff;
+        transform: scale(1.5);
+    }
+</style>
+
+<section class="section-intro-full">
+    <div class="intro-banner-wrap" id="slider-container">
+        <img id="banner-img" src="{% static 'images/banners/cover.jpg' %}" alt="Banner"> 
+        <div class="slider-dots-container" id="dot-container"></div>
+    </div> 
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item">IIT KGP</div>
+            <div class="ticker-item">since 1952</div>
+            <div class="ticker-item">foreverkgpian</div>
+            <div class="ticker-item">IIT KGP</div>
+            <div class="ticker-item">since 1952</div>
+            <div class="ticker-item">foreverkgpian</div>
+            <div class="ticker-item">IIT KGP</div>
+            <div class="ticker-item">since 1952</div>
+            <div class="ticker-item">foreverkgpian</div>
+        </div>
+    </div>
+</section>
+
+<script>
+    const bannerImages = [
+        "{% static 'images/banners/cover.jpg' %}",
+        "{% static 'images/banners/2.jpg' %}",
+        "{% static 'images/banners/3.jpg' %}",
+        "{% static 'images/banners/4.jpg' %}",
+        "{% static 'images/banners/5.jpg' %}"
+    ];
+
+    let currentIndex = 0;
+    const bannerImg = document.getElementById('banner-img');
+    const dotContainer = document.getElementById('dot-container');
+    const sliderContainer = document.getElementById('slider-container');
+
+    function createDots() {
+        dotContainer.innerHTML = '';
+        bannerImages.forEach((_, index) => {
+            const dot = document.createElement('span');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            dot.onclick = (e) => {
+                e.stopPropagation();
+                goToImage(index);
+            };
+            dotContainer.appendChild(dot);
+        });
+    }
+
+    function updateSlider() {
+        bannerImg.src = bannerImages[currentIndex];
+        const dots = document.querySelectorAll('.dot');
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === currentIndex);
+        });
+    }
+
+    function goToImage(index) {
+        currentIndex = index;
+        updateSlider();
+    }
+
+    sliderContainer.addEventListener('click', () => {
+        currentIndex = (currentIndex + 1) % bannerImages.length;
+        updateSlider();
+    });
+
+    let autoPlay = setInterval(() => {
+        currentIndex = (currentIndex + 1) % bannerImages.length;
+        updateSlider();
+    }, 5000);
+
+    createDots();
+</script>
+
+
+<!-- ========================= SECTION  ========================= -->
+<section class="section-name padding-y-sm">
+<div class="container">
+
+<header class="section-heading">
+	<a href="{% url 'store' %}" class="btn btn-outline-primary float-right">See all</a>
+	<h3 class="section-title">Our products</h3>
+	<div class="container">
+  <div class="row">
+    
+
+</header><!-- sect-heading -->
+
+
+<div class="row">
+	{% for product in products %}
+	<div class="col-md-3">
+		<div class="card card-product-grid">
+			<a href="{{ product.get_url }}" class="img-wrap"> <img src="{{ product.images.url }}"> </a>
+			<figcaption class="info-wrap">
+				<a href="{{ product.get_url }}" class="title">{{ product.product_name }}</a>
+				<div class="price mt-1">Rs {{ product.price }}</div> <!-- price-wrap.// -->
+				<div class="rating-star">
+					<span>
+						{% for star in "12345" %}
+							{% if product.averageReview >= forloop.counter %}
+                                <span class="star filled" aria-hidden="true">★</span>
+							{% elif product.averageReview >= forloop.counter|add:-0.5 %}
+                                <span class="star half" aria-hidden="true">★</span>
+							{% else %}
+                                <span class="star empty" aria-hidden="true">☆</span>
+							{% endif %}
+						{% endfor %}
+					</span>
+				</div>
+			</figcaption>
+		</div>
+	</div> <!-- col.// -->
+	{% endfor %}
+</div> <!-- row.// -->
+
+</div><!-- container // -->
+</section>
+<!-- ========================= SECTION  END// ========================= -->
+
+<!-- ========================= TESTIMONIALS SECTION ========================= -->
+<section class="section-testimonials bg-light padding-y">
+	<div class="container">
+		<div class="row">
+			<div class="col-12 text-center mb-5">
+				<h3 class="section-title">What Our Customers Say</h3>
+			</div>
+		</div>
+
+		<div class="row">
+        {% for testimonial in testimonials %}
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="testimonial-card">
+                <div class="testimonial-quote-icon">"</div>
+                <p class="testimonial-text">{{ testimonial.content }}</p>
+                <div class="testimonial-author-row d-flex align-items-center">
+                    {% if testimonial.author_image %}
+                    <!-- Fixed size, circle shape, and object-fit to prevent distortion -->
+                    <img src="{{ testimonial.author_image.url }}" 
+                        class="rounded-circle" 
+                        style="width: 45px; height: 45px; object-fit: cover; margin-right: 12px;" 
+                        alt="{{ testimonial.author_name }}">
+                    {% else %}
+                    <div class="testimonial-avatar-placeholder rounded-circle d-flex align-items-center justify-content-center" 
+                        style="width: 45px; height: 45px; background-color: #e9ecef; margin-right: 12px; font-weight: bold;">
+                        {{ testimonial.author_name|first|upper }}
+                    </div>
+                    {% endif %}
+                    <div class="testimonial-author-info">
+                        <h6 class="testimonial-name mb-0">{{ testimonial.author_name }}</h6>
+                    </div>
+                </div>
+                {% if testimonial.course_name and testimonial.course_url %}
+                <div class="testimonial-course-link mt-2">
+                    <a href="{{ testimonial.course_url }}" target="_blank" class="course-link">
+                        {{ testimonial.course_name }} <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if testimonials.count == 0 %}
+    <div class="row">
+        <div class="col-12 text-center">
+            <p class="text-muted">No testimonials available yet.</p>
+        </div>
+    </div>
+    {% endif %}
+	</div>
+</section>
+<!-- ========================= TESTIMONIALS SECTION END ========================= -->
+
+{% endblock %}
